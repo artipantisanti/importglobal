@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImportGlobal - Productos Importados por Mayor y Menor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #e0f2fe 0%, #b3e5fc 100%);
+            min-height: 100vh;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.15);
+        }
+
+        .product-card {
+            border-radius: 15px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 8px 30px rgba(14, 165, 233, 0.12);
+            position: relative;
+        }
+
+        .price-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.875rem;
+            z-index: 10;
+        }
+
+        .wholesale-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(45deg, #0ea5e9, #0284c7);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #0ea5e9, #0284c7);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #06b6d4, #0891b2);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .section-title {
+            position: relative;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(45deg, #0ea5e9, #0284c7);
+            border-radius: 2px;
+        }
+
+        .contact-form {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 35px rgba(14, 165, 233, 0.1);
+        }
+
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 20px rgba(14, 165, 233, 0.1);
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .country-flag {
+            width: 24px;
+            height: 18px;
+            border-radius: 3px;
+            margin-right: 8px;
+        }
+
+        .stats-counter {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #0ea5e9;
+        }
+
+        .bg-gray-50 {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(45deg, #0ea5e9, #0284c7) !important;
+            color: white !important;
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem !important;
+            }
+            .grid-cols-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+            .stats-counter {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar fixed top-0 w-full z-50 transition-all duration-300">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="text-2xl font-bold text-sky-600">
+                    <i class="fas fa-globe mr-2"></i>ImportGlobal
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#inicio" class="text-gray-700 hover:text-sky-600 transition-colors">Inicio</a>
+                    <a href="#productos" class="text-gray-700 hover:text-sky-600 transition-colors">Productos</a>
+                    <a href="#precios" class="text-gray-700 hover:text-sky-600 transition-colors">Precios</a>
+                    <a href="#sobre-nosotros" class="text-gray-700 hover:text-sky-600 transition-colors">Nosotros</a>
+                    <a href="#contacto" class="text-gray-700 hover:text-sky-600 transition-colors">Contacto</a>
+                </div>
+                <button id="menuBtn" class="md:hidden text-gray-700">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+            <div id="mobileMenu" class="hidden md:hidden mt-4 space-y-4">
+                <a href="#inicio" class="block text-gray-700 hover:text-sky-600 transition-colors">Inicio</a>
+                <a href="#productos" class="block text-gray-700 hover:text-sky-600 transition-colors">Productos</a>
+                <a href="#precios" class="block text-gray-700 hover:text-sky-600 transition-colors">Precios</a>
+                <a href="#sobre-nosotros" class="block text-gray-700 hover:text-sky-600 transition-colors">Nosotros</a>
+                <a href="#contacto" class="block text-gray-700 hover:text-sky-600 transition-colors">Contacto</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="hero-gradient pt-20 pb-20">
+        <div class="container mx-auto px-6 text-center text-white">
+            <div class="fade-in">
+                <h1 class="hero-title text-6xl font-bold mb-6">Productos Importados de Calidad Mundial</h1>
+                <p class="text-xl mb-8 max-w-4xl mx-auto">Conectamos tu negocio con los mejores productos del mundo. Venta por mayor y menor con la garantía de calidad internacional y precios competitivos.</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
+                    <button class="btn-primary text-lg" onclick="scrollToSection('productos')">
+                        <i class="fas fa-shopping-cart mr-2"></i>Ver Catálogo
+                    </button>
+                    <button class="btn-secondary text-lg" onclick="scrollToSection('precios')">
+                        <i class="fas fa-calculator mr-2"></i>Precios Mayoristas
+                    </button>
+                </div>
+                
+                <!-- Country Badges -->
+                <div class="flex flex-wrap justify-center items-center gap-6 mt-8">
+                    <div class="flex items-center bg-white/20 rounded-full px-4 py-2">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/61de8b88-7d0c-4a8f-837b-de742bfd0b4b.png" alt="Bandera de Estados Unidos con franjas rojas y blancas y estrellas azules" class="country-flag" />
+                        <span class="text-sm font-medium">USA</span>
+                    </div>
+                    <div class="flex items-center bg-white/20 rounded-full px-4 py-2">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7ced0e17-4c12-4828-b1cb-76ae8773652e.png" alt="Bandera de China con fondo rojo y estrella amarilla grande con cuatro estrellas pequeñas" class="country-flag" />
+                        <span class="text-sm font-medium">China</span>
+                    </div>
+                    <div class="flex items-center bg-white/20 rounded-full px-4 py-2">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e60eac50-1d14-486f-a419-1293315b807b.png" alt="Bandera de Chile con franja azul superior, estrella blanca y franjas blanca y roja horizontales" class="country-flag" />
+                        <span class="text-sm font-medium">Chile</span>
+                    </div>
+                    <div class="flex items-center bg-white/20 rounded-full px-4 py-2">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/eabb185d-5d29-498b-b795-b8e5297e8f88.png" alt="Bandera de Panamá con cuadros blancos, azules y rojos, y estrellas azul y roja" class="country-flag" />
+                        <span class="text-sm font-medium">Panamá</span>
+                    </div>
+                    <div class="flex items-center bg-white/20 rounded-full px-4 py-2">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/cac83353-e9ea-4d5e-bce8-1bc7c2ce5773.png" alt="Bandera de Perú con franjas verticales roja y blanca, y escudo nacional en el centro" class="country-flag" />
+                        <span class="text-sm font-medium">Perú</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-16 fade-in">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/805b806e-3efd-47ca-88a5-9db8f47aefee.png" alt="Almacén moderno con productos importados variados organizados en estanterías, incluyendo electrónicos, ropa, artículos de hogar y productos de belleza, con trabajadores en uniforme manejando inventario internacional" class="rounded-lg shadow-2xl mx-auto" />
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-16">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8 text-center">
+                <div class="fade-in">
+                    <div class="stats-counter" id="counter1">500+</div>
+                    <p class="text-gray-600 font-medium">Productos Diferentes</p>
+                </div>
+                <div class="fade-in">
+                    <div class="stats-counter" id="counter2">25</div>
+                    <p class="text-gray-600 font-medium">Países de Origen</p>
+                </div>
+                <div class="fade-in">
+                    <div class="stats-counter" id="counter3">1000+</div>
+                    <p class="text-gray-600 font-medium">Clientes Satisfechos</p>
+                </div>
+                <div class="fade-in">
+                    <div class="stats-counter" id="counter4">5</div>
+                    <p class="text-gray-600 font-medium">Años de Experiencia</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="productos" class="py-20">
+        <div class="container mx-auto px-6">
+            <h2 class="section-title text-4xl font-bold text-gray-800">Nuestro Catálogo Internacional</h2>
+            
+            <!-- Filter Buttons -->
+            <div class="flex flex-wrap justify-center mb-12 gap-4">
+                <button class="filter-btn btn-primary active" data-filter="all">Todos</button>
+                <button class="filter-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full transition-all" data-filter="electronics">Electrónicos</button>
+                <button class="filter-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full transition-all" data-filter="fashion">Moda</button>
+                <button class="filter-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full transition-all" data-filter="home">Hogar</button>
+                <button class="filter-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full transition-all" data-filter="beauty">Belleza</button>
+                <button class="filter-btn bg-gray-200 text-gray-700 px-6 py-2 rounded-full transition-all" data-filter="sports">Deportes</button>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-8">
+                <!-- Electronics -->
+                <div class="product-card card-hover fade-in" data-category="electronics">
+                    <div class="price-badge">$89 - $75</div>
+                    <div class="wholesale-badge">Mayor</div>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c5c6a33b-1cfd-489f-acc6-c7598d0619ce.png" alt="Audífonos inalámbricos bluetooth de alta calidad con estuche de carga, diseño elegante en color negro mate, importados de Chile" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">Audífonos Bluetooth Pro</h3>
+                        <p class="text-gray-600 text-sm mb-3">Calidad premium importados de Chile</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Origen: Chile
+                            </div>
+                            <div class="text-xs text-green-600 font-bold">Stock: 150 unidades</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-secondary flex-1" onclick="addToCart('audifonos-bt')">
+                                <i class="fas fa-cart-plus mr-1"></i>Agregar
+                            </button>
+                            <button class="bg-sky-100 text-sky-600 px-3 py-2 rounded-lg text-sm" onclick="showDetails('audifonos-bt')">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card card-hover fade-in" data-category="electronics">
+                    <div class="price-badge">$299 - $249</div>
+                    <div class="wholesale-badge">Mayor</div>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/45f33366-7daa-4a30-801a-30fba7618877.png" alt="Smartwatch deportivo con pantalla táctil colorida, correa de silicona resistente al agua, múltiples funciones de salud y fitness, fabricado en Corea del Sur" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">Smartwatch Deportivo</h3>
+                        <p class="text-gray-600 text-sm mb-3">Tecnología coreana avanzada</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Origen: Corea del Sur
+                            </div>
+                            <div class="text-xs text-green-600 font-bold">Stock: 80 unidades</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-secondary flex-1" onclick="addToCart('smartwatch')">
+                                <i class="fas fa-cart-plus mr-1"></i>Agregar
+                            </button>
+                            <button class="bg-sky-100 text-sky-600 px-3 py-2 rounded-lg text-sm" onclick="showDetails('smartwatch')">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fashion -->
+                <div class="product-card card-hover fade-in" data-category="fashion">
+                    <div class="price-badge">$45 - $35</div>
+                    <div class="wholesale-badge">Mayor</div>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/385d45d9-fc2d-461d-b830-172346579a72.png" alt="Zapatillas deportivas blancas y azules de marca reconocida, suela antideslizante, diseño moderno y cómodo, importadas de Vietnam" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">Zapatillas Deportivas</h3>
+                        <p class="text-gray-600 text-sm mb-3">Diseño moderno y confort</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Origen: Vietnam
+                            </div>
+                            <div class="text-xs text-green-600 font-bold">Stock: 200 pares</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-secondary flex-1" onclick="addToCart('zapatillas')">
+                                <i class="fas fa-cart-plus mr-1"></i>Agregar
+                            </button>
+                            <button class="bg-sky-100 text-sky-600 px-3 py-2 rounded-lg text-sm" onclick="showDetails('zapatillas')">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card card-hover fade-in" data-category="fashion">
+                    <div class="price-badge">$25 - $20</div>
+                    <div class="wholesale-badge">Mayor</div>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c3bb87ed-30b0-4a0f-8cde-2c3473deda08.png" alt="Camiseta básica de algodón orgánico en varios colores sólidos, corte clásico unisex, etiqueta de comercio justo, fabricada en Bangladesh" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">Camisetas Básicas</h3>
+                        <p class="text-gray-600 text-sm mb-3">100% algodón orgánico</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Origen: Bangladesh
+                            </div>
+                            <div class="text-xs text-green-600 font-bold">Stock: 500 unidades</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-secondary flex-1" onclick="addToCart('camisetas')">
+                                <i class="fas fa-cart-plus mr-1"></i>Agregar
+                            </button>
+                            <button class="bg-sky-100 text-sky-600 px-3 py-2 rounded-lg text-sm" onclick="showDetails('camisetas')">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Home -->
+                <div class="product-card card-hover fade-in" data-category="home">
+                    <div class="price-badge">$120 - $95</div>
+                    <div class="wholesale-badge">Mayor</div>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a700f922-4010-4e84-9ce4-fabce52724d1.png" alt="Juego de utensilios de cocina de acero inoxidable con mango ergonómico, incluye ollas, sartenes y accesorios, fabricado en Panamá" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">Set Utensilios Cocina</h3>
+                        <p class="text-gray-600 text-sm mb-3">Acero inoxidable premium</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Origen: Panamá
+                            </div>
+                            <div class="text-xs text-green-600 font-bold">Stock: 60 sets</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-secondary flex-1" onclick="addToCart('utensilios')">
+                                <i class="fas fa-cart-plus mr-1"></i>Agregar
+                            </button>
+                            <button class="bg-sky-100 text-sky-600 px-3 py-2 rounded-lg text-sm" onclick="showDetails('utensilios')">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-card card-hover fade-in" data-category="home">
+                    <div class="price-badge">$65 - $52</div>
+                    <div class="wholesale-badge">Mayor</div>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/00a1231e-66d6-4314-ad00-9921f86151e0.png" alt="Lámpara LED moderna de mesa con base de madera y pantalla blanca minimalista, control táctil de intensidad, diseño escandinavo fabricada en Perú" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">Lámpara LED Moderna</h3>
+                        <p class="text-gray-600 text-sm mb-3">Diseño moderno elegante</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Origen: Perú
+                            </div>
+                            <div class="text-xs text-green-600 font-bold">Stock: 90 unidades</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-secondary flex-1" onclick="addToCart('lampara')">
+                                <i class="fas fa-cart-plus mr-1"></i>Agregar
+                            </button>
+                            <button class="bg-sky-100 text-sky-600 px-3 py-2 rounded-lg text-sm" onclick="showDetails('lampara')">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Beauty -->
+                <div class="product-card card-hover fade-in" data-category="beauty">
+                    <div class="price-badge">$35 - $28</div>
+                    <div class="wholesale-badge">Mayor</div>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4f0723f0-d7b0-4c8c-a49b-3fb7d952b8dc.png" alt="Set de skincare coreano con suero vitamina C, crema hidratante y limpiador facial, envases elegantes con ingredientes naturales, K-beauty de Corea del Sur" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">Kit Skincare Coreano</h3>
+                        <p class="text-gray-600 text-sm mb-3">Rutina completa K-Beauty</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Origen: Corea del Sur
+                            </div>
+                            <div class="text-xs text-green-600 font-bold">Stock: 120 kits</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-secondary flex-1" onclick="addToCart('skincare')">
+                                <i class="fas fa-cart-plus mr-1"></i>Agregar
+                            </button>
+                            <button class="bg-sky-100 text-sky-600 px-3 py-2 rounded-lg text-sm" onclick="showDetails('skincare')">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sports -->
+                <div class="product-card card-hover fade-in" data-category="sports">
+                    <div class="price-badge">$55 - $45</div>
+                    <div class="wholesale-badge">Mayor</div>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5e14fb25-6909-4111-a025-1c1f592fb27e.png" alt="Botella de agua deportiva de acero inoxidable con aislamiento térmico, tapa con pajita retráctil, diseño ergonómico en color azul metálico, fabricada en China" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">Botella Térmica Deportiva</h3>
+                        <p class="text-gray-600 text-sm mb-3">Acero inoxidable 24h frío</p>
+                        <div class="flex justify-between items-center mb-3">
+                            <div class="text-xs text-gray-500">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Origen: China
+                            </div>
+                            <div class="text-xs text-green-600 font-bold">Stock: 180 unidades</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn-secondary flex-1" onclick="addToCart('botella')">
+                                <i class="fas fa-cart-plus mr-1"></i>Agregar
+                            </button>
+                            <button class="bg-sky-100 text-sky-600 px-3 py-2 rounded-lg text-sm" onclick="showDetails('botella')">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12">
+                <button class="btn-primary text-lg" onclick="loadMoreProducts()">
+                    <i class="fas fa-plus mr-2"></i>Ver Más Productos
+                </button>
+                <p class="text-gray-600 mt-4">Más de 500 productos disponibles en nuestro catálogo completo</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="precios" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <h2 class="section-title text-4xl font-bold text-gray-800">Precios Mayoristas y Minoristas</h2>
+            
+            <div class="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto mb-16">
+                <div class="bg-white rounded-2xl p-8 shadow-xl card-hover fade-in">
+                    <div class="text-center mb-6">
+                        <div class="bg-sky-100 w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center">
+                            <i class="fas fa-shopping-cart text-2xl text-sky-600"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Venta por Menor</h3>
+                        <p class="text-gray-600">Para compras individuales y pequeñas cantidades</p>
+                    </div>
+                    
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Compra mínima: 1 unidad</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Precios públicos estándar</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Envío desde $10</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Pago contra entrega disponible</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Garantía completa del producto</span>
+                        </li>
+                    </ul>
+                    
+                    <button class="w-full btn-primary" onclick="scrollToSection('contacto')">
+                        Comprar al Detal
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-8 shadow-xl card-hover fade-in border-4 border-sky-500 relative">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-sky-500 text-white px-6 py-2 rounded-full text-sm font-bold">
+                        RECOMENDADO
+                    </div>
+                    
+                    <div class="text-center mb-6">
+                        <div class="bg-sky-100 w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center">
+                            <i class="fas fa-boxes text-2xl text-sky-600"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Venta por Mayor</h3>
+                        <p class="text-gray-600">Para revendedores y compras en volumen</p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <div class="text-3xl font-bold text-sky-600 mb-2">Hasta 25% <span class="text-lg text-gray-500">de descuento</span></div>
+                    </div>
+                    
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Compra mínima: 20-50 unidades según producto</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Descuentos progresivos por volumen</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Envío gratuito en pedidos mayores</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Asesor comercial dedicado</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Crédito hasta 30 días</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-3"></i>
+                            <span>Catálogo exclusivo mayorista</span>
+                        </li>
+                    </ul>
+                    
+                    <button class="w-full btn-secondary text-lg" onclick="scrollToSection('contacto')">
+                        Solicitar Precio Mayorista
+                    </button>
+                </div>
+            </div>
+
+            <!-- Volume Discounts Table -->
+            <div class="bg-white rounded-2xl p-8 shadow-xl fade-in">
+                <h3 class="text-2xl font-bold text-center mb-8">Descuentos por Volumen</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-center">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="py-4 px-6 rounded-l-lg">Cantidad</th>
+                                <th class="py-4 px-6">Descuento</th>
+                                <th class="py-4 px-6">Beneficios Adicionales</th>
+                                <th class="py-4 px-6 rounded-r-lg">Tiempo de Entrega</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b">
+                                <td class="py-4 px-6 font-bold">20-49 unidades</td>
+                                <td class="py-4 px-6 text-green-600 font-bold">10%</td>
+                                <td class="py-4 px-6">Envío reducido</td>
+                                <td class="py-4 px-6">5-7 días</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-4 px-6 font-bold">50-99 unidades</td>
+                                <td class="py-4 px-6 text-green-600 font-bold">15%</td>
+                                <td class="py-4 px-6">Envío gratuito</td>
+                                <td class="py-4 px-6">3-5 días</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="py-4 px-6 font-bold">100-199 unidades</td>
+                                <td class="py-4 px-6 text-green-600 font-bold">20%</td>
+                                <td class="py-4 px-6">Asesor dedicado + Crédito 15 días</td>
+                                <td class="py-4 px-6">2-4 días</td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 px-6 font-bold">200+ unidades</td>
+                                <td class="py-4 px-6 text-green-600 font-bold">25%</td>
+                                <td class="py-4 px-6">Catálogo VIP + Crédito 30 días</td>
+                                <td class="py-4 px-6">1-3 días</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="sobre-nosotros" class="py-20">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="fade-in">
+                    <h2 class="text-4xl font-bold mb-6">¿Por qué elegir ImportGlobal?</h2>
+                    <p class="text-gray-600 mb-6">Somos especialistas en importación con más de 5 años conectando a nuestros clientes con los mejores productos del mundo. Nuestra red internacional nos permite ofrecer calidad excepcional a precios competitivos.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="bg-sky-100 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-shield-alt text-sky-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Garantía Internacional</h4>
+                                <p class="text-gray-600 text-sm">Todos nuestros productos cuentan con garantía completa</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <div class="bg-green-100 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-shipping-fast text-green-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Envíos Rápidos</h4>
+                                <p class="text-gray-600 text-sm">Entrega en todo el país con tracking en tiempo real</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <div class="bg-cyan-100 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-headset text-cyan-600"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Soporte 24/7</h4>
+                                <p class="text-gray-600 text-sm">Atención al cliente en español todos los días</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fade-in">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a101e49a-9bc6-4d34-b5e9-c9d58ee09e9d.png" alt="Equipo profesional de ImportGlobal en oficina moderna con mapamundi, revisando pedidos internacionales y coordinando envíos, ambiente de trabajo colaborativo y tecnológico" class="rounded-lg shadow-xl" />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contacto" class="py-20 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <h2 class="section-title text-4xl font-bold text-gray-800">Contáctanos</h2>
+            
+            <div class="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto">
+                <div class="fade-in">
+                    <h3 class="text-2xl font-bold mb-6">¿Listo para importar?</h3>
+                    <p class="text-gray-600 mb-8">Nos encargamos de todo el proceso de importación para que tú solo te preocupes por vender. Contáctanos y descubre por qué somos la opción preferida de cientos de empresarios.</p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center">
+                            <div class="bg-sky-100 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-phone text-sky-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold">WhatsApp Business</p>
+                                <p class="text-gray-600">+1 (555) 987-6543</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <div class="bg-sky-100 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-envelope text-sky-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold">Email Comercial</p>
+                                <p class="text-gray-600">ventas@importglobal.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <div class="bg-sky-100 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-clock text-sky-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold">Horario de Atención</p>
+                                <p class="text-gray-600">Lun-Vie: 8AM-7PM, Sáb: 9AM-2PM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form fade-in">
+                    <form id="contactForm">
+                        <div class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 font-bold mb-2">Nombre</label>
+                                    <input type="text" name="nombre" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sky-500" required>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-bold mb-2">Teléfono</label>
+                                    <input type="tel" name="telefono" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sky-500" required>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-bold mb-2">Email</label>
+                                <input type="email" name="email" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sky-500" required>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-bold mb-2">Tipo de Cliente</label>
+                                <select name="tipoCliente" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sky-500" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option value="minorista">Comprador Individual (Menor)</option>
+                                    <option value="mayorista">Revendedor/Empresa (Mayor)</option>
+                                    <option value="distribuidor">Distribuidor</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-bold mb-2">Categorías de Interés</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="categorias[]" value="electronics" class="mr-2">
+                                        <span class="text-sm">Electrónicos</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="categorias[]" value="fashion" class="mr-2">
+                                        <span class="text-sm">Moda</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="categorias[]" value="home" class="mr-2">
+                                        <span class="text-sm">Hogar</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" name="categorias[]" value="beauty" class="mr-2">
+                                        <span class="text-sm">Belleza</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-bold mb-2">Mensaje</label>
+                                <textarea name="mensaje" rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Cuéntanos sobre tu proyecto o productos específicos que buscas..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="w-full btn-primary text-lg">
+                                <i class="fas fa-paper-plane mr-2"></i>Enviar Consulta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="text-2xl font-bold mb-4">
+                        <i class="fas fa-globe mr-2"></i>ImportGlobal
+                    </div>
+                    <p class="text-gray-400 mb-4">Conectando tu negocio con el mundo desde 2019. Calidad internacional a tu alcance.</p>
+                    <div class="flex space-x-3">
+                        <a href="#" class="bg-sky-600 p-2 rounded-full hover:bg-sky-700 transition-colors">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" class="bg-cyan-600 p-2 rounded-full hover:bg-cyan-700 transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="bg-emerald-600 p-2 rounded-full hover:bg-emerald-700 transition-colors">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Categorías</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Electrónicos</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Moda y Accesorios</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Hogar y Decoración</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Belleza y Cuidado</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Deportes</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Servicios</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Venta por Mayor</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Venta por Menor</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Importación Directa</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Asesoría Comercial</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Logística Internacional</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Países de Origen</h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-gray-700 px-2 py-1 rounded text-sm">🇺🇸 USA</span>
+                        <span class="bg-gray-700 px-2 py-1 rounded text-sm">🇨🇳 China</span>
+                        <span class="bg-gray-700 px-2 py-1 rounded text-sm">🇨🇱 Chile</span>
+                        <span class="bg-gray-700 px-2 py-1 rounded text-sm">🇵🇦 Panamá</span>
+                        <span class="bg-gray-700 px-2 py-1 rounded text-sm">🇵🇪 Perú</span>
+                        <span class="bg-gray-700 px-2 py-1 rounded text-sm">🇰🇷 Corea</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>© 2024 ImportGlobal. Todos los derechos reservados. | Registro Importador: IG-2024-001</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Shopping cart array
+        let cart = [];
+
+        // Smooth scrolling
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        // Mobile menu toggle
+        document.getElementById('menuBtn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.style.backgroundColor = 'rgba(255, 255, 255, 0.98)';
+            } else {
+                navbar.style.backgroundColor = 'rgba(255, 255, 255, 0.95)';
+            }
+        });
+
+        // Filter functionality
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const productCards = document.querySelectorAll('.product-card');
+
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const filter = this.dataset.filter;
+                
+                // Update active button
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('btn-primary', 'active');
+                    btn.classList.add('bg-gray-200', 'text-gray-700');
+                });
+                this.classList.add('btn-primary', 'active');
+                this.classList.remove('bg-gray-200', 'text-gray-700');
+
+                // Filter cards
+                productCards.forEach(card => {
+                    if (filter === 'all' || card.dataset.category === filter) {
+                        card.style.display = 'block';
+                        setTimeout(() => {
+                            card.style.opacity = '1';
+                            card.style.transform = 'translateY(0)';
+                        }, 100);
+                    } else {
+                        card.style.opacity = '0';
+                        card.style.transform = 'translateY(20px)';
+                        setTimeout(() => {
+                            card.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // Add to cart functionality
+        function addToCart(productId) {
+            const button = event.target.closest('button');
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Agregando...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                cart.push(productId);
+                button.innerHTML = '<i class="fas fa-check mr-1"></i>¡Agregado!';
+                button.style.background = 'linear-gradient(45deg, #28a745, #20c997)';
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.style.background = '';
+                    button.disabled = false;
+                }, 2000);
+                
+                // Show notification
+                showNotification('Producto agregado a tu lista. Completa el formulario para recibir cotización.');
+            }, 1000);
+        }
+
+        // Show product details
+        function showDetails(productId) {
+            const productDetails = {
+                'audifonos-bt': {
+                    name: 'Audífonos Bluetooth Pro',
+                    specs: 'Bluetooth 5.2, 40h batería, cancelación de ruido activa, micrófono integrado',
+                    origin: 'Chile - Fabricado por empresa certificada ISO 9001'
+                },
+                'smartwatch': {
+                    name: 'Smartwatch Deportivo',
+                    specs: 'Pantalla AMOLED 1.4", GPS integrado, monitor de ritmo cardíaco, resistente al agua IP68',
+                    origin: 'Corea del Sur - Tecnología Samsung compatible'
+                },
+                // Add more product details as needed
+            };
+            
+            const product = productDetails[productId];
+            if (product) {
+                alert(`${product.name}\n\nEspecificaciones:\n${product.specs}\n\nOrigen:\n${product.origin}`);
+            }
+        }
+
+        // Load more products
+        function loadMoreProducts() {
+            const productsSection = document.querySelector('#productos .grid');
+            const loadingIndicator = document.createElement('div');
+            loadingIndicator.className = 'col-span-full text-center py-8';
+            loadingIndicator.innerHTML = '<i class="fas fa-spinner fa-spin text-3xl text-sky-600"></i><p class="mt-2">Cargando más productos...</p>';
+            
+            productsSection.appendChild(loadingIndicator);
+            
+            setTimeout(() => {
+                loadingIndicator.remove();
+                showNotification('¡Catálogo completo disponible por WhatsApp! Contáctanos para ver todos nuestros 500+ productos.');
+            }, 2000);
+        }
+
+        // Contact form
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => {
+                if (key.includes('[]')) {
+                    if (!data[key]) data[key] = [];
+                    data[key].push(value);
+                } else {
+                    data[key] = value;
+                }
+            });
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Enviando...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                showNotification('¡Consulta enviada exitosamente! Te contactaremos en las próximas 2 horas.');
+                this.reset();
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Enviar Consulta';
+                submitBtn.disabled = false;
+            }, 2000);
+        });
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 max-w-sm';
+            notification.innerHTML = `<i class="fas fa-check-circle mr-2"></i>${message}`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 4000);
+        }
+
+        // Fade in animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+                
+                // Close mobile menu if open
+                const mobileMenu = document.getElementById('mobileMenu');
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+
+        // Counter animation
+        function animateCounter(element, start, end, duration) {
+            const startTime = performance.now();
+            
+            function updateCounter(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(progress * (end - start) + start);
+                
+                element.textContent = current + (element.id === 'counter1' || element.id === 'counter3' ? '+' : '');
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateCounter);
+                }
+            }
+            
+            requestAnimationFrame(updateCounter);
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set initial fade-in visibility
+            setTimeout(() => {
+                document.querySelectorAll('.fade-in').forEach((el, index) => {
+                    setTimeout(() => {
+                        if (el.getBoundingClientRect().top < window.innerHeight) {
+                            el.classList.add('visible');
+                        }
+                    }, index * 100);
+                });
+            }, 300);
+
+            // Animate counters when visible
+            const counters = document.querySelectorAll('.stats-counter');
+            const counterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const counter = entry.target;
+                        const target = parseInt(counter.textContent);
+                        animateCounter(counter, 0, target, 2000);
+                        counterObserver.unobserve(counter);
+                    }
+                });
+            });
+            
+            counters.forEach(counter => {
+                counterObserver.observe(counter);
+            });
+        });
+    </script>
+</body>
+</html>
+
